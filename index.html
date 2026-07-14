@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#07110d">
+  <meta name="description" content="中国 C2 科目二第一人称倒车入库练习原型">
+  <title>驾境 C2｜科目二模拟训练</title>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section id="homeScreen" class="home-screen" aria-label="科目二训练大厅">
+      <nav class="home-nav">
+        <a class="logo" href="#" aria-label="驾境 C2 首页"><i>J</i><span>驾境 <b>C2</b></span></a>
+        <div class="nav-status"><span class="status-dot"></span>科目二训练版</div>
+        <button id="openHelp" class="ghost-button">使用帮助</button>
+      </nav>
+
+      <div class="home-content">
+        <header class="hero-copy">
+          <p class="eyebrow">中国 C2 · 自动挡驾驶训练</p>
+          <h1>把点位，<br><em>练成判断力。</em></h1>
+          <p class="hero-lead">从第一人称驾驶舱出发，在左右后视镜中理解车身、库角与轨迹的关系。</p>
+          <div class="hero-actions">
+            <button id="startPrimary" class="primary-button">开始倒车入库 <span>→</span></button>
+            <button id="showRules" class="text-button">先看训练说明</button>
+          </div>
+          <div class="hero-metrics">
+            <div><b>01</b><span>已开放项目</span></div>
+            <div><b>3–5<small>分钟</small></b><span>单次建议用时</span></div>
+            <div><b id="bestScore">—</b><span>本机最佳成绩</span></div>
+          </div>
+        </header>
+
+        <section class="hero-visual" aria-label="倒车入库训练预览">
+          <div class="preview-glow"></div>
+          <div class="preview-card">
+            <div class="preview-top"><span>LIVE TRAINING</span><b>右倒库 · 教学模式</b><i></i></div>
+            <div class="preview-scene">
+              <div class="preview-sky"></div><div class="preview-ground"></div>
+              <div class="preview-lines"><i></i><i></i><b></b></div>
+              <div class="preview-mirror left"><span></span></div>
+              <div class="preview-mirror right"><span></span></div>
+              <div class="preview-dash"><div class="preview-wheel"><i></i></div></div>
+              <div class="preview-coach"><span>4</span><p><b>观察右后视镜</b><small>确认后轮与库角的距离</small></p></div>
+            </div>
+            <div class="preview-bottom"><span><i></i>双后视镜实时画面</span><span>低速车辆轨迹</span><span>即时压线判定</span></div>
+          </div>
+          <div class="floating-note note-a"><b>2.6 m</b><span>参考轴距</span></div>
+          <div class="floating-note note-b"><b>左右镜</b><span>主动观察</span></div>
+        </section>
+      </div>
+
+      <section class="project-section">
+        <div class="section-heading"><div><p class="eyebrow">训练项目</p><h2>科目二 · 分项练习</h2></div><span>先练准，再练稳</span></div>
+        <div class="project-grid">
+          <article class="project-card active-card">
+            <div class="card-number">01</div><div class="card-state">可练习</div>
+            <div class="mini-bay"><i></i><b></b><span></span></div>
+            <h3>倒车入库</h3><p>双镜观察 · 轨迹修正 · 入库停车</p>
+            <button id="startCard">进入训练 <span>↗</span></button>
+          </article>
+          <article class="project-card locked"><div class="card-number">02</div><div class="card-state">准备中</div><h3>侧方停车</h3><p>右镜找角 · 分段转向 · 出库灯光</p><span class="card-line"></span></article>
+          <article class="project-card locked"><div class="card-number">03</div><div class="card-state">准备中</div><h3>曲线行驶</h3><p>车头参照 · 内轮差 · 连续微调</p><span class="card-line curve"></span></article>
+          <article class="project-card locked"><div class="card-number">04</div><div class="card-state">准备中</div><h3>直角转弯</h3><p>靠边对位 · 转向时机 · 出弯回正</p><span class="card-line angle"></span></article>
+        </div>
+      </section>
+
+      <footer class="home-footer"><p>本产品用于辅助理解操作逻辑，不能替代驾校实车训练。不同车型与考场点位可能存在差异。</p><span>驾境 C2 · 原型版 0.2</span></footer>
+    </section>
+
+    <section id="simulator" class="simulator" aria-label="倒车入库模拟训练" hidden>
+      <canvas id="world" aria-label="第一人称驾驶视野"></canvas>
+
+      <header class="hud-top">
+        <button id="backHome" class="hud-icon" aria-label="返回训练大厅">←</button>
+        <div class="training-name"><small>科目二 · 单项训练</small><strong>右倒车入库</strong></div>
+        <div class="telemetry">
+          <span><small>挡位</small><b id="hudGear">P</b></span>
+          <span><small>速度</small><b><i id="speed">0.0</i> km/h</b></span>
+          <span><small>用时</small><b id="timer">00:00</b></span>
+        </div>
+        <div class="hud-actions"><button id="godViewToggle" class="hud-icon god-toggle" aria-label="切换上帝视角">俯</button><button id="restart" class="hud-icon" aria-label="重新开始">↻</button><button id="pause" class="hud-icon" aria-label="暂停">Ⅱ</button></div>
+      </header>
+
+      <section class="mirrors" aria-label="左右后视镜">
+        <button class="mirror" data-mirror="left" aria-label="放大左后视镜"><span>左后视镜 <i>Q</i></span><canvas id="mirrorLeft"></canvas></button>
+        <button class="mirror" data-mirror="right" aria-label="放大右后视镜"><span>右后视镜 <i>E</i></span><canvas id="mirrorRight"></canvas></button>
+      </section>
+
+      <aside id="coach" class="coach"><span id="coachNo">1</span><div><small>实时教练</small><strong id="coachTitle">完成上车准备</strong><p id="coachText">系好安全带，再踩住刹车挂入 R 挡。</p></div><i id="coachCue"></i></aside>
+      <div id="examNotice" class="exam-notice" hidden>自由练习 · 辅助提示已关闭</div>
+
+      <div class="interior-frame" aria-hidden="true"><div class="roof-liner"></div><div class="pillar pillar-left"></div><div class="pillar pillar-right"></div><div class="rearview-mirror"><i></i></div><div class="door door-left"><i></i><b></b></div><div class="door door-right"><i></i><b></b></div></div>
+
+      <section class="prep-controls" aria-label="考试动作">
+        <button id="seatbelt" aria-pressed="false"><i>⌁</i><span>安全带</span><small>未系</small></button>
+        <button id="handbrake" class="on" aria-pressed="true"><i>ⓟ</i><span>手刹</span><small>已拉起</small></button>
+        <button id="leftSignal" aria-pressed="false"><i>←</i><span>左灯</span></button>
+        <button id="rightSignal" aria-pressed="false"><i>→</i><span>右灯</span></button>
+      </section>
+
+      <section class="cockpit" aria-label="驾驶舱控制区">
+        <div class="dashboard"><div class="cluster"><em class="dial dial-left"></em><div class="cluster-screen"><small>READY</small><b id="clusterGear">P</b><i id="signalDisplay">—</i></div><em class="dial dial-right"></em></div><div class="air-vents"><i></i><i></i><i></i><i></i></div><div class="center-console"><b>21°</b><i></i><i></i><i></i></div></div>
+
+        <div class="wheel-zone">
+          <div id="steeringWheel" class="steering-wheel" role="slider" tabindex="0" aria-label="方向盘" aria-valuemin="-540" aria-valuemax="540" aria-valuenow="0"><i class="spoke s1"></i><i class="spoke s2"></i><i class="spoke s3"></i><b>J</b><span></span></div>
+          <output id="steerReadout" class="steer-readout">方向已回正</output>
+          <div class="steer-buttons"><button id="steerLeft" aria-label="向左打方向">− 左</button><button id="steerCenter">回正</button><button id="steerRight" aria-label="向右打方向">右 +</button></div>
+        </div>
+
+        <div class="gear-panel" aria-label="自动挡挡位"><small>挡位</small><button data-gear="P" class="active">P</button><button data-gear="R">R</button><button data-gear="N">N</button><button data-gear="D">D</button></div>
+        <div class="pedals"><button id="brake" class="pedal brake pressed" aria-label="刹车踏板"><i></i><b>刹车</b><span>SPACE</span></button><button id="throttle" class="pedal throttle" aria-label="油门踏板"><i></i><b>油门</b><span>W</span></button></div>
+      </section>
+
+      <section id="godView" class="god-view" aria-label="上帝视角轨迹观察" hidden>
+        <header class="god-header"><div><p class="eyebrow">路径观察 · 车辆已暂停</p><h2>上帝视角</h2></div><div class="god-live"><i></i><span>冻结于当前时刻</span></div></header>
+        <div class="god-stage"><canvas id="godCanvas" aria-label="车辆俯视轨迹图"></canvas><div class="god-compass"><b>N</b><i></i></div></div>
+        <aside class="god-panel">
+          <div class="god-stat"><span>当前挡位</span><b id="godGear">P</b></div>
+          <div class="god-stat"><span>方向盘</span><b id="godSteer">已回正</b></div>
+          <div class="god-stat"><span>已行驶</span><b id="godDistance">0.0 m</b></div>
+          <div class="god-legend"><span><i class="trace-done"></i>已行驶轨迹</span><span><i class="trace-next"></i>当前转向预测</span><span><i class="trace-car"></i>车辆位置</span></div>
+          <p>俯视图仅用于暂停观察和理解后轮轨迹，正式练习请回到驾驶视角观察后视镜。</p>
+          <button id="exitGodView" class="primary-button">返回驾驶视角并继续 <span>→</span></button>
+        </aside>
+      </section>
+
+      <div id="toast" class="toast" role="status"></div>
+      <div class="keyboard-hint"><span>A / D 方向</span><span>空格 刹车</span><span>Q / E 看镜</span><span>V 俯视</span></div>
+    </section>
+  </main>
+
+  <dialog id="modeDialog" class="sheet-dialog">
+    <button class="dialog-close" data-close="modeDialog" aria-label="关闭">×</button>
+    <p class="eyebrow">倒车入库 · 右倒库</p><h2>选择本次训练方式</h2><p class="dialog-lead">两种模式使用同一套车辆参数与压线判定。</p>
+    <div class="mode-grid">
+      <button class="mode-option selected" data-mode="guide"><i>01</i><b>引导练习</b><span>逐步提示看镜、打方向和停车时机</span><em>适合第一次练习</em></button>
+      <button class="mode-option" data-mode="free"><i>02</i><b>自由练习</b><span>关闭操作提示，只保留仪表与结果</span><em>适合独立检验</em></button>
+    </div>
+    <button id="confirmMode" class="primary-button">进入驾驶舱 <span>→</span></button>
+  </dialog>
+
+  <dialog id="rulesDialog" class="sheet-dialog compact-dialog">
+    <button class="dialog-close" data-close="rulesDialog" aria-label="关闭">×</button><p class="eyebrow">训练说明</p><h2>先理解，再操作</h2>
+    <ol class="rule-list"><li><b>准备</b><span>系安全带，踩刹车挂 R 挡，再松手刹。</span></li><li><b>观察</b><span>主动点击左右后视镜，判断车身与库角距离。</span></li><li><b>控制</b><span>松刹车以怠速倒车，转动方向盘改变轨迹。</span></li><li><b>停车</b><span>车身完全进入库位后踩住刹车，系统判定结果。</span></li></ol>
+    <p class="safety-note">提示：本原型使用通用车辆参数。实际训练请听从教练指导，并以当地考场规则为准。</p>
+  </dialog>
+
+  <dialog id="pauseDialog" class="sheet-dialog pause-dialog"><p class="eyebrow">训练已暂停</p><h2>休息一下</h2><button id="resume" class="primary-button">继续训练</button><button id="pauseRestart" class="secondary-button">重新开始</button><button id="pauseHome" class="text-button">返回训练大厅</button></dialog>
+
+  <dialog id="resultDialog" class="result-dialog">
+    <div class="result-copy"><span id="resultBadge" class="result-badge">训练完成</span><h2 id="resultTitle">倒库完成</h2><p id="resultText">车辆已完整进入库位，并在库内平稳停车。</p>
+      <div class="score-line"><b id="resultScore">92</b><span>训练表现<small>非考试官方分数</small></span></div>
+      <div class="result-data"><span>用时<b id="resultTime">00:00</b></span><span>观察后视镜<b id="resultLooks">0 次</b></span><span>方向修正<b id="resultCorrections">0 次</b></span></div>
+      <div id="resultAdvice" class="result-advice"><b>本次建议</b><p>右后轮接近库角时再开始回正，轨迹会更平顺。</p></div>
+      <div class="result-actions"><button id="tryAgain" class="primary-button">再练一次</button><button id="resultHome" class="secondary-button">返回大厅</button></div>
+    </div>
+    <div class="review-panel"><div><p class="eyebrow">轨迹复盘</p><span>俯视图仅用于训练结束后的分析</span></div><canvas id="reviewCanvas" width="480" height="480"></canvas><div class="review-legend"><span><i></i>行驶轨迹</span><span><i></i>最终位置</span></div></div>
+  </dialog>
+
+  <script src="game.js"></script>
+</body>
+</html>

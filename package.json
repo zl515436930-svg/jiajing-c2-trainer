@@ -1,0 +1,9 @@
+{
+  "name": "jiajing-c2-driving-game",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node build.js"
+  }
+}
